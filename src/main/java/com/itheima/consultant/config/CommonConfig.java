@@ -20,12 +20,17 @@ import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.EmbeddingStoreIngestor;
 import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
 import dev.langchain4j.store.memory.chat.ChatMemoryStore;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.core.Cursor;
+import org.springframework.data.redis.core.ScanOptions;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.util.List;
 
+@Slf4j
 @Configuration
 public class CommonConfig {
 
@@ -35,6 +40,8 @@ public class CommonConfig {
     private EmbeddingModel embeddingModel;
     @Autowired
     private RedisEmbeddingStore redisEmbeddingStore;
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
 
     //构建会话记忆对象
     @Bean
@@ -61,8 +68,13 @@ public class CommonConfig {
         return chatMemoryProvider;
     }
 
-    //@Bean
+    //构建向量数据库操作对象: 已入库过则跳过, 避免每次启动重复花额度向量化
+    @Bean
     public EmbeddingStore store(){//embeddingStore的对象, 这个对象的名字不能重复,所以这里使用store
+        if (storeHasVectors()) {
+            log.info("Redis 向量库已有数据, 跳过文档向量化入库");
+            return redisEmbeddingStore;
+        }
         //1.加载文档进内存
         List<Document> documents = ClassPathDocumentLoader.loadDocuments("content",new ApachePdfBoxDocumentParser());
         //2.构建向量数据库操作对象  操作的是内存版本的向量数据库
@@ -75,7 +87,15 @@ public class CommonConfig {
                 .embeddingModel(embeddingModel)
                 .build();
         ingestor.ingest(documents);
+        log.info("文档向量化入库完成");
         return redisEmbeddingStore;
+    }
+
+    private boolean storeHasVectors() {
+        try (Cursor<String> cursor = stringRedisTemplate.scan(
+                ScanOptions.scanOptions().match("embedding:*").count(1).build())) {
+            return cursor.hasNext();
+        }
     }
 
     //构建向量数据库检索对象
