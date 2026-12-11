@@ -1,0 +1,9 @@
+D:\JAVACODE\consultant\src\main\java\com\itheima\consultant\aiservice\ConsultantService.java
+D:\JAVACODE\consultant\src\main\java\com\itheima\consultant\config\CommonConfig.java
+D:\JAVACODE\consultant\src\main\java\com\itheima\consultant\ConsultantApplication.java
+D:\JAVACODE\consultant\src\main\java\com\itheima\consultant\controller\ChatController.java
+D:\JAVACODE\consultant\src\main\java\com\itheima\consultant\mapper\ReservationMapper.java
+D:\JAVACODE\consultant\src\main\java\com\itheima\consultant\pojo\Reservation.java
+D:\JAVACODE\consultant\src\main\java\com\itheima\consultant\repository\RedisChatMemoryStore.java
+D:\JAVACODE\consultant\src\main\java\com\itheima\consultant\service\ReservationService.java
+D:\JAVACODE\consultant\src\main\java\com\itheima\consultant\tools\ReservationTool.java
